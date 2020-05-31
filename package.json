@@ -4,7 +4,7 @@
   "description": "Shard MongoDB in the app layer and build a MongoDB cluster",
   "main": "lib/index.js",
   "scripts": {
-    "test": "./node_modules/.bin/mocha"
+    "test": "./node_modules/.bin/mocha --exit"
   },
   "repository": {
     "type": "git",
@@ -23,11 +23,11 @@
   "homepage": "https://github.com/kadirahq/mongo-sharded-cluster",
   "dependencies": {
     "async": "1.4.x",
-    "mongodb": "^2.2.24",
+    "mongodb": "^3.5.8",
     "underscore": "1.8.x"
   },
   "devDependencies": {
-    "mocha": "2.3.x",
-    "mocha-mongo": "^1.0.0"
+    "@zodern/mocha-mongo": "^1.0.0",
+    "mocha": "^7.2.0"
   }
 }

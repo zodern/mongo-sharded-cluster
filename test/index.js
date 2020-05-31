@@ -1,5 +1,5 @@
 var MongoShardedCluster = require('../lib/index.js');
-var mongo = require("mocha-mongo")("mongodb://localhost/easy-shard");
+var mongo = require("@zodern/mocha-mongo")("mongodb://localhost/easy-shard");
 var drop = mongo.drop();
 var assert = require('assert');
 
@@ -9,7 +9,7 @@ describe("MongoShardedCluster", function() {
       var es = new MongoShardedCluster();
       var shardInfo = {conn: db, size: null};
 
-      db.collection('abc').insert({aa: 10}, function(err) {
+      db.collection('abc').insertOne({aa: 10}, function(err) {
         assert.ifError(err);
         es._lookupDbSize(shardInfo, function(err) {
           assert.ifError(err);
@@ -26,7 +26,7 @@ describe("MongoShardedCluster", function() {
       es.addShard("s1", db);
       es.addShard("s2", db);
 
-      db.collection('abc').insert({aa: 10}, function(err) {
+      db.collection('abc').insertOne({aa: 10}, function(err) {
         assert.ifError(err);
         es.startDbSizeLookup();
         setTimeout(function() {
@@ -127,6 +127,9 @@ describe("MongoShardedCluster", function() {
         assert.ifError(err);
         assert.ok(cluster.getConnection("one"));
         assert.ok(cluster.getConnection("two"));
+
+        const conn = cluster.getConnection("one");
+        assert.ok(typeof conn.collection === 'function');
 
         delete process.env["MONGO_SHARD_URL_one"];
         delete process.env["MONGO_SHARD_URL_two"];
