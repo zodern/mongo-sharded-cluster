@@ -1,6 +1,6 @@
 {
   "name": "@monti-apm/mongo-sharded-cluster",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Shard MongoDB in the app layer and build a MongoDB cluster",
   "main": "lib/index.js",
   "scripts": {
