@@ -23,8 +23,8 @@
   "homepage": "https://github.com/kadirahq/mongo-sharded-cluster",
   "dependencies": {
     "async": "1.4.x",
-    "mongodb": "^3.6.7",
-    "underscore": "^1.13.1"
+    "mongodb": "^3.7.3",
+    "underscore": "^1.13.4"
   },
   "devDependencies": {
     "@zodern/mocha-mongo": "^1.0.0",
