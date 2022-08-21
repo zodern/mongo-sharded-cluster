@@ -136,5 +136,24 @@ describe("MongoShardedCluster", function() {
         done();
       });
     });
+    it("should support options", function(done) {
+      process.env["MONGO_SHARD_URL_one"] = "mongodb://localhost/easy-shard";
+      process.env["MONGO_SHARD_URL_two"] = "mongodb://localhost/easy-shard";
+
+      MongoShardedCluster.initFromEnv( {
+        useUnifiedTopology: false
+      }, function(err, cluster) {
+        assert.ifError(err);
+        assert.ok(cluster.getConnection("one"));
+        assert.ok(cluster.getConnection("two"));
+
+        const conn = cluster.getConnection("one");
+        assert.ok(typeof conn.collection === 'function');
+
+        delete process.env["MONGO_SHARD_URL_one"];
+        delete process.env["MONGO_SHARD_URL_two"];
+        done();
+      });
+    });
   });
 });
