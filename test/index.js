@@ -11,8 +11,7 @@ describe("MongoShardedCluster", function() {
 
       db.collection('abc').insertOne({aa: 10}, function(err) {
         assert.ifError(err);
-        es._lookupDbSize(shardInfo, function(err) {
-          assert.ifError(err);
+        es._lookupDbSize(shardInfo).then(() => {
           assert.equal(shardInfo.size > 0, true);
           done();
         });
@@ -42,9 +41,8 @@ describe("MongoShardedCluster", function() {
       var es = new MongoShardedCluster({lookupInterval: 100});
       es.addShard("s1", {});
       var count = 0;
-      es._lookupDbSize = function(sharInfo, done) {
+      es._lookupDbSize = function(sharInfo) {
         count++;
-        done();
       };
       es.startDbSizeLookup();
 
@@ -58,8 +56,7 @@ describe("MongoShardedCluster", function() {
     it("should fire the callback only once", function(done) {
       var es = new MongoShardedCluster({lookupInterval: 100});
       es.addShard("s1", {});
-      es._lookupDbSize = function(sharInfo, done) {
-        done();
+      es._lookupDbSize = function(sharInfo) {
       };
 
       var count = 0;
@@ -119,41 +116,36 @@ describe("MongoShardedCluster", function() {
   });
 
   describe("initFromEnv", function() {
-    it("should init from the give env vars", function(done) {
+    it("should init from the give env vars", function() {
       process.env["MONGO_SHARD_URL_one"] = "mongodb://localhost/easy-shard";
       process.env["MONGO_SHARD_URL_two"] = "mongodb://localhost/easy-shard";
 
-      MongoShardedCluster.initFromEnv(function(err, cluster) {
-        assert.ifError(err);
-        assert.ok(cluster.getConnection("one"));
-        assert.ok(cluster.getConnection("two"));
+      const cluster = MongoShardedCluster.initFromEnv();
+      assert.ok(cluster.getConnection("one"));
+      assert.ok(cluster.getConnection("two"));
 
-        const conn = cluster.getConnection("one");
-        assert.ok(typeof conn.collection === 'function');
+      const conn = cluster.getConnection("one");
+      assert.ok(typeof conn.collection === 'function');
 
-        delete process.env["MONGO_SHARD_URL_one"];
-        delete process.env["MONGO_SHARD_URL_two"];
-        done();
-      });
+      delete process.env["MONGO_SHARD_URL_one"];
+      delete process.env["MONGO_SHARD_URL_two"];
     });
-    it("should support options", function(done) {
+    it("should support options", function() {
       process.env["MONGO_SHARD_URL_one"] = "mongodb://localhost/easy-shard";
       process.env["MONGO_SHARD_URL_two"] = "mongodb://localhost/easy-shard";
 
-      MongoShardedCluster.initFromEnv( {
+      const cluster = MongoShardedCluster.initFromEnv({
         useUnifiedTopology: false
-      }, function(err, cluster) {
-        assert.ifError(err);
-        assert.ok(cluster.getConnection("one"));
-        assert.ok(cluster.getConnection("two"));
-
-        const conn = cluster.getConnection("one");
-        assert.ok(typeof conn.collection === 'function');
-
-        delete process.env["MONGO_SHARD_URL_one"];
-        delete process.env["MONGO_SHARD_URL_two"];
-        done();
       });
+
+      assert.ok(cluster.getConnection("one"));
+      assert.ok(cluster.getConnection("two"));
+
+      const conn = cluster.getConnection("one");
+      assert.ok(typeof conn.collection === 'function');
+
+      delete process.env["MONGO_SHARD_URL_one"];
+      delete process.env["MONGO_SHARD_URL_two"];
     });
   });
 });
